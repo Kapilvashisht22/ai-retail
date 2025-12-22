@@ -4,11 +4,15 @@ const Department = require("../models/depart");
 const Category = require("../models/category");
 const Division = require("../models/division");
 const Product = require("../models/product");
+const Order=require("../models/order");
+const User=require("../models/user");
 
 const departmentData = require("./data/departments");
 const categoryData = require("./data/categories");
 const divisionData = require("./data/divisions");
 const productData = require("./data/products");
+const orderData=require("./data/order");
+
 
 mongoose
   .connect("mongodb://127.0.0.1:27017/ai-retail")
@@ -20,6 +24,7 @@ const seedDB = async () => {
   await Category.deleteMany({});
   await Division.deleteMany({});
   await Product.deleteMany({});
+  await Order.deleteMany({});
 
   // 1️⃣ Departments
   const departments = {};
@@ -43,10 +48,17 @@ const seedDB = async () => {
   }
 
   // 4️⃣ Products
+  const products={};
   for (let prod of productData({ departments, categories, divisions })) {
     await Product.create(prod);
   }
 
+    // 3️⃣ Divisions
+  const orders = {};
+  for (let ord of orderData(products)) {
+    const saved = await Order.create(ord);
+    orders[saved.name] = saved._id;
+  }
   console.log("✅ Database seeded successfully!");
   mongoose.connection.close();
 };
